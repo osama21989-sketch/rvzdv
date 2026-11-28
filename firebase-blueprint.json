@@ -1,0 +1,594 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student profile, preferences, study schedule settings, and XP progress.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 150
+        },
+        "birthDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar", "en"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "daysOffCount": {
+          "type": "integer"
+        },
+        "daysOff": {
+          "type": "array"
+        },
+        "dailyReminderTime": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "notificationsEnabled": {
+          "type": "boolean"
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "linkedBookIds": {
+          "type": "array"
+        },
+        "xpSpent": {
+          "type": "integer"
+        },
+        "streakFreezes": {
+          "type": "integer"
+        },
+        "doubleXpUntil": {
+          "type": "integer"
+        },
+        "unlockedItems": {
+          "type": "array"
+        },
+        "giftsOwned": {
+          "type": "array"
+        },
+        "avatarConfig": {
+          "type": "object"
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 450000
+        },
+        "photoRemoved": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "language",
+        "theme",
+        "daysOffCount",
+        "daysOff",
+        "dailyReminderTime",
+        "notificationsEnabled",
+        "onboardingCompleted",
+        "xp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Student homework or study task with before/after paper photos and independent reminder state.",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lesson": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "dueDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dueTime": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "important", "urgent"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "completed"]
+        },
+        "beforePhoto": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 450000
+        },
+        "afterPhoto": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 450000
+        },
+        "reminderStatus": {
+          "type": "string",
+          "enum": ["none", "scheduled", "notified", "snoozed", "stopped"]
+        },
+        "reminderTime": {
+          "type": "integer"
+        },
+        "reminderStartedAt": {
+          "type": "integer"
+        },
+        "reminderNotifiedAt": {
+          "type": "integer"
+        },
+        "snoozeCount": {
+          "type": "integer"
+        },
+        "completedAt": {
+          "type": "integer"
+        },
+        "aiVerificationStatus": {
+          "type": "string",
+          "enum": ["none", "verified", "needs_work"]
+        },
+        "aiVerificationFeedback": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "taskId",
+        "userId",
+        "subject",
+        "lesson",
+        "title",
+        "goal",
+        "dueDate",
+        "dueTime",
+        "priority",
+        "status",
+        "beforePhoto",
+        "afterPhoto",
+        "reminderStatus",
+        "reminderTime",
+        "reminderStartedAt",
+        "reminderNotifiedAt",
+        "snoozeCount",
+        "completedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Completed Pomodoro or focus session logged by the student.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["15", "25", "50", "custom"]
+        },
+        "duration": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "dateKey": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "userId",
+        "taskId",
+        "subject",
+        "mode",
+        "duration",
+        "completed",
+        "dateKey",
+        "createdAt"
+      ]
+    },
+    "AchievementRecord": {
+      "title": "AchievementRecord",
+      "description": "Earned gamification achievement badge and XP award.",
+      "type": "object",
+      "properties": {
+        "achievementId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "first_task",
+            "first_focus",
+            "streak_5",
+            "streak_7",
+            "daily_sweep",
+            "tasks_50",
+            "photo_master",
+            "ai_planner"
+          ]
+        },
+        "xpEarned": {
+          "type": "integer"
+        },
+        "earnedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "achievementId",
+        "userId",
+        "type",
+        "xpEarned",
+        "earnedAt"
+      ]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Official Madrasetna Plus textbook categorized by academic stage and grade.",
+      "type": "object",
+      "properties": {
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gradeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["primary", "prep", "secondary"]
+        },
+        "gradeLabelAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "gradeLabelEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subjectAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subjectEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "bookTitleAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "bookTitleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "descriptionAr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "descriptionEn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "accent": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "moeUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "term": {
+          "type": "string",
+          "enum": ["both", "term1", "term2"]
+        },
+        "isCatalogBook": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookId",
+        "gradeId",
+        "stage",
+        "gradeLabelAr",
+        "gradeLabelEn",
+        "subjectAr",
+        "subjectEn",
+        "bookTitleAr",
+        "bookTitleEn",
+        "descriptionAr",
+        "descriptionEn",
+        "accent",
+        "moeUrl",
+        "term",
+        "isCatalogBook",
+        "createdAt"
+      ]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "AI study tutor conversation thread owned by a student.",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "lastMessageAt": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "conversationId",
+        "userId",
+        "title",
+        "subject",
+        "lastMessagePreview",
+        "messageCount",
+        "lastMessageAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Individual user or Gemini AI message inside a conversation thread.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "attachmentName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "orderIndex": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "messageId",
+        "conversationId",
+        "userId",
+        "role",
+        "text",
+        "attachmentName",
+        "orderIndex",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and preferences."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Student study tasks, homework photos, and per-task reminder metadata."
+    },
+    "/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Pomodoro focus sessions linked to a student."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementRecord" },
+      "description": "Earned student achievements and XP records."
+    },
+    "/Books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Madrasetna Plus academic textbooks categorized by stage and grade."
+    },
+    "/aiConversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "AI study tutor conversation threads owned by a student."
+    },
+    "/aiConversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Ordered messages inside a student AI study tutor conversation thread."
+    }
+  }
+}

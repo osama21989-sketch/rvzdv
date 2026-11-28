@@ -1,0 +1,336 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Entity Validation Blueprints
+    function isValidUser(data, userId) {
+      return data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() <= 30
+        && data.email is string && data.email.size() <= 150
+        && data.birthDate is string && data.birthDate.size() <= 20
+        && data.grade is string && data.grade.size() <= 80
+        && data.language in ['ar', 'en']
+        && data.theme in ['dark', 'light']
+        && data.daysOffCount is int && data.daysOffCount >= 0 && data.daysOffCount <= 2
+        && data.daysOff is list && data.daysOff.size() <= 2
+        && data.daysOff.hasOnly(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'])
+        && data.dailyReminderTime is string
+        && data.dailyReminderTime.size() == 5
+        && data.dailyReminderTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$')
+        && data.notificationsEnabled is bool
+        && data.onboardingCompleted is bool
+        && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+        && (!('linkedBookIds' in data) || (
+          data.linkedBookIds is list
+          && data.linkedBookIds.size() <= 30
+          && (data.linkedBookIds.size() == 0 || (data.linkedBookIds[0] is string && data.linkedBookIds[0].size() <= 128))
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data, taskId) {
+      return data.taskId is string
+        && data.taskId == taskId
+        && isValidId(data.taskId)
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80
+        && data.lesson is string && data.lesson.size() <= 120
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.goal is string && data.goal.size() <= 500
+        && data.dueDate is string && data.dueDate.size() == 10 && data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.dueTime is string && data.dueTime.size() == 5 && data.dueTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$')
+        && data.priority in ['normal', 'important', 'urgent']
+        && data.status in ['not_started', 'in_progress', 'completed']
+        && data.beforePhoto is string && data.beforePhoto.size() <= 450000
+        && data.afterPhoto is string && data.afterPhoto.size() <= 450000
+        && data.reminderStatus in ['none', 'scheduled', 'notified', 'snoozed', 'stopped']
+        && data.reminderTime is int && data.reminderTime >= 0
+        && data.reminderStartedAt is int && data.reminderStartedAt >= 0
+        && data.reminderNotifiedAt is int && data.reminderNotifiedAt >= 0
+        && data.snoozeCount is int && data.snoozeCount >= 0 && data.snoozeCount <= 100
+        && data.completedAt is int && data.completedAt >= 0
+        && (!('aiVerificationStatus' in data) || data.aiVerificationStatus in ['none', 'verified', 'needs_work'])
+        && (!('aiVerificationFeedback' in data) || (data.aiVerificationFeedback is string && data.aiVerificationFeedback.size() <= 2000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudySession(data, sessionId) {
+      return data.sessionId is string
+        && data.sessionId == sessionId
+        && isValidId(data.sessionId)
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.taskId is string && data.taskId.size() <= 128
+        && data.subject is string && data.subject.size() <= 80
+        && data.mode in ['15', '25', '50', 'custom']
+        && data.duration is int && data.duration >= 1 && data.duration <= 180
+        && data.completed is bool
+        && data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAchievement(data, achievementId) {
+      return data.achievementId is string
+        && data.achievementId == achievementId
+        && isValidId(data.achievementId)
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.type in [
+          'first_task',
+          'first_focus',
+          'streak_5',
+          'streak_7',
+          'daily_sweep',
+          'tasks_50',
+          'photo_master',
+          'ai_planner'
+        ]
+        && data.xpEarned is int && data.xpEarned >= 1 && data.xpEarned <= 1000
+        && data.earnedAt is timestamp;
+    }
+
+    function isValidBook(data, bookId) {
+      return data.bookId is string
+        && data.bookId == bookId
+        && isValidId(data.bookId)
+        && data.gradeId is string
+        && isValidId(data.gradeId)
+        && data.gradeId.size() <= 40
+        && data.stage in ['primary', 'prep', 'secondary']
+        && data.gradeLabelAr is string && data.gradeLabelAr.size() >= 1 && data.gradeLabelAr.size() <= 80
+        && data.gradeLabelEn is string && data.gradeLabelEn.size() >= 1 && data.gradeLabelEn.size() <= 80
+        && data.subjectAr is string && data.subjectAr.size() >= 1 && data.subjectAr.size() <= 80
+        && data.subjectEn is string && data.subjectEn.size() >= 1 && data.subjectEn.size() <= 80
+        && data.bookTitleAr is string && data.bookTitleAr.size() >= 1 && data.bookTitleAr.size() <= 160
+        && data.bookTitleEn is string && data.bookTitleEn.size() >= 1 && data.bookTitleEn.size() <= 160
+        && data.descriptionAr is string && data.descriptionAr.size() <= 400
+        && data.descriptionEn is string && data.descriptionEn.size() <= 400
+        && data.accent is string && data.accent.size() >= 4 && data.accent.size() <= 20
+        && data.moeUrl is string && data.moeUrl.size() >= 1 && data.moeUrl.size() <= 300
+        && data.term in ['both', 'term1', 'term2']
+        && data.isCatalogBook == true
+        && data.createdAt is timestamp;
+    }
+
+    // Users Collection (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && incoming().keys().hasAll([
+          'userId', 'name', 'phone', 'email', 'birthDate', 'grade',
+          'language', 'theme', 'daysOffCount', 'daysOff', 'dailyReminderTime',
+          'notificationsEnabled', 'onboardingCompleted', 'xp', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'userId', 'name', 'phone', 'email', 'birthDate', 'grade',
+          'language', 'theme', 'daysOffCount', 'daysOff', 'dailyReminderTime',
+          'notificationsEnabled', 'onboardingCompleted', 'xp', 'linkedBookIds',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidUser(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUser(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update profile & settings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'email', 'birthDate', 'grade',
+            'language', 'theme', 'daysOffCount', 'daysOff', 'dailyReminderTime',
+            'notificationsEnabled', 'onboardingCompleted', 'linkedBookIds', 'updatedAt'
+          ])
+          ||
+          // Action: Link or unlink Madrasetna Plus books
+          incoming().diff(existing()).affectedKeys().hasOnly(['linkedBookIds', 'updatedAt'])
+          ||
+          // Action: Update XP progress
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['xp', 'updatedAt'])
+            && incoming().xp >= existing().xp
+            && incoming().xp <= existing().xp + 1000
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // Tasks Collection
+    match /tasks/{taskId} {
+      allow get: if isSignedIn() && isValidId(taskId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(taskId)
+        && incoming().keys().hasAll([
+          'taskId', 'userId', 'subject', 'lesson', 'title', 'goal',
+          'dueDate', 'dueTime', 'priority', 'status', 'beforePhoto', 'afterPhoto',
+          'reminderStatus', 'reminderTime', 'reminderStartedAt', 'reminderNotifiedAt',
+          'snoozeCount', 'completedAt', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'taskId', 'userId', 'subject', 'lesson', 'title', 'goal',
+          'dueDate', 'dueTime', 'priority', 'status', 'beforePhoto', 'afterPhoto',
+          'reminderStatus', 'reminderTime', 'reminderStartedAt', 'reminderNotifiedAt',
+          'snoozeCount', 'completedAt', 'aiVerificationStatus', 'aiVerificationFeedback',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidTask(incoming(), taskId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(taskId)
+        && existing().userId == request.auth.uid
+        && isValidTask(incoming(), taskId)
+        && incoming().taskId == existing().taskId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit task fields
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'subject', 'lesson', 'title', 'goal', 'dueDate', 'dueTime',
+            'priority', 'status', 'completedAt', 'updatedAt'
+          ])
+          ||
+          // Action: Complete or reopen task
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedAt', 'updatedAt'])
+          ||
+          // Action: Update homework photos, reminder state & AI verification
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'beforePhoto', 'afterPhoto', 'reminderStatus', 'reminderTime',
+            'reminderStartedAt', 'reminderNotifiedAt', 'snoozeCount',
+            'aiVerificationStatus', 'aiVerificationFeedback', 'updatedAt'
+          ])
+          ||
+          // Action: Transition reminder timer state (notify / snooze / stop)
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'reminderStatus', 'reminderTime', 'reminderNotifiedAt', 'snoozeCount', 'updatedAt'
+          ])
+          ||
+          // Action: Record AI homework verification result
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'aiVerificationStatus', 'aiVerificationFeedback',
+            'reminderStatus', 'reminderTime', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(taskId) && existing().userId == request.auth.uid;
+    }
+
+    // StudySessions Collection
+    match /studySessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(sessionId)
+        && incoming().keys().hasAll([
+          'sessionId', 'userId', 'taskId', 'subject', 'mode',
+          'duration', 'completed', 'dateKey', 'createdAt'
+        ])
+        && incoming().keys().hasOnly([
+          'sessionId', 'userId', 'taskId', 'subject', 'mode',
+          'duration', 'completed', 'dateKey', 'createdAt'
+        ])
+        && isValidStudySession(incoming(), sessionId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(sessionId) && existing().userId == request.auth.uid;
+    }
+
+    // Achievements Collection
+    match /achievements/{achievementId} {
+      allow get: if isSignedIn() && isValidId(achievementId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(achievementId)
+        && incoming().keys().hasAll([
+          'achievementId', 'userId', 'type', 'xpEarned', 'earnedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'achievementId', 'userId', 'type', 'xpEarned', 'earnedAt'
+        ])
+        && isValidAchievement(incoming(), achievementId)
+        && incoming().earnedAt == request.time;
+
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(achievementId) && existing().userId == request.auth.uid;
+    }
+
+    // Books Catalog Collection (Madrasetna Plus Textbooks)
+    match /Books/{bookId} {
+      allow get: if isValidId(bookId) && existing().isCatalogBook == true;
+      allow list: if existing().isCatalogBook == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(bookId)
+        && incoming().keys().hasAll([
+          'bookId', 'gradeId', 'stage', 'gradeLabelAr', 'gradeLabelEn',
+          'subjectAr', 'subjectEn', 'bookTitleAr', 'bookTitleEn',
+          'descriptionAr', 'descriptionEn', 'accent', 'moeUrl', 'term',
+          'isCatalogBook', 'createdAt'
+        ])
+        && incoming().keys().hasOnly([
+          'bookId', 'gradeId', 'stage', 'gradeLabelAr', 'gradeLabelEn',
+          'subjectAr', 'subjectEn', 'bookTitleAr', 'bookTitleEn',
+          'descriptionAr', 'descriptionEn', 'accent', 'moeUrl', 'term',
+          'isCatalogBook', 'createdAt'
+        ])
+        && isValidBook(incoming(), bookId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

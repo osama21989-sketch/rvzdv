@@ -1,0 +1,6 @@
+{
+  "name": "ZAKER – ذاكر",
+  "description": "ZAKER (ذاكر) – Learn. Focus. Achieve. Smart AI-powered study assistant, homework photo tracker with independent reminders, Pomodoro focus timer, analytics, and achievements.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

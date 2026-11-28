@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071426" />
+      <stop offset="55%" stop-color="#0F2849" />
+      <stop offset="100%" stop-color="#14325B" />
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="96" y1="140" x2="416" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#49C5FF" />
+      <stop offset="50%" stop-color="#74E5ED" />
+      <stop offset="100%" stop-color="#9B83FF" />
+    </linearGradient>
+    <linearGradient id="zGrad" x1="184" y1="200" x2="328" y2="344" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B7F36B" />
+      <stop offset="100%" stop-color="#74E5ED" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="18" y="18" width="476" height="476" rx="98" stroke="url(#bookGrad)" stroke-opacity="0.4" stroke-width="6" />
+  <path d="M256 72L272 114L314 130L272 146L256 188L240 146L198 130L240 114L256 72Z" fill="#B7F36B" />
+  <path d="M96 186C96 172.745 106.745 162 120 162H208C234.51 162 256 183.49 256 210V394C256 380.745 245.255 370 232 370H120C106.745 370 96 359.255 96 346V186Z" fill="#071426" fill-opacity="0.88" stroke="url(#bookGrad)" stroke-width="18" stroke-linejoin="round" />
+  <path d="M416 186C416 172.745 405.255 162 392 162H304C277.49 162 256 183.49 256 210V394C256 380.745 266.745 370 280 370H392C405.255 370 416 359.255 416 346V186Z" fill="#071426" fill-opacity="0.88" stroke="url(#bookGrad)" stroke-width="18" stroke-linejoin="round" />
+  <circle cx="256" cy="272" r="80" fill="#08182E" stroke="url(#zGrad)" stroke-width="14" />
+  <path d="M218 236H294L218 308H294" stroke="#B7F36B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
